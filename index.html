@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindAR Camera Fullscreen</title>
+
+  <!-- 引入 MindAR 和 A-Frame -->
+  <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image.prod.js"></script>
+  <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    a-scene {
+      width: 100% !important;
+      height: 100% !important;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+  <a-scene
+    embedded
+    mindar-image="imageTargetSrc: targets.mind;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+      <!-- 3D模型 -->
+      <a-asset-item id="bearModel" src="./0225_funvjie_v5.glb"></a-asset-item>
+
+      <!-- 视频资源 -->
+      <video 
+        id="myVideo" 
+        src="./aishide.mp4" 
+        preload="auto" 
+        loop 
+        muted 
+        autoplay
+        playsinline 
+        webkit-playsinline
+        style="display:none;">
+      </video>
+    </a-assets>
+
+    <!-- 摄像机 -->
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <!-- AR目标 -->
+    <a-entity mindar-image-target="targetIndex: 0">
+      <!-- 模型 + 动画 -->
+      <a-gltf-model
+        id="bear"
+        src="#bearModel"
+        position="0 -0.25 0"
+        rotation="0 0 0"
+        scale="1 1 1"
+        animation-mixer>
+      </a-gltf-model>
+
+      <!-- 视频平面 -->
+      <a-video 
+        id="arVideo"
+        src="#myVideo"
+        position="0.2 0.2 0"
+        scale="2 1.2 1"
+        rotation="0 0 0">
+      </a-video>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const sceneEl = document.querySelector("a-scene");
+      const videoEl = document.querySelector("#myVideo");
+
+      // Marker 识别到时
+      sceneEl.addEventListener("targetFound", () => {
+        console.log("Target found, play video & animation");
+        videoEl.play().catch(e => console.log("视频播放失败:", e));
+      });
+
+      // Marker 丢失时
+      sceneEl.addEventListener("targetLost", () => {
+        console.log("Target lost, pause video");
+        videoEl.pause();
+      });
+
+      // 移动端必须用户点击一次才能播放带声音
+      sceneEl.addEventListener("click", () => {
+        if (videoEl.paused) {
+          videoEl.muted = false; // 如果要有声音
+          videoEl.play().catch(e => console.log("用户点击后仍播放失败:", e));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
